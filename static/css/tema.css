@@ -1,0 +1,655 @@
+/* Tema único do Adega Inteligência: ferramenta de trabalho.
+   Paleta plana e sóbria (papel claro, verde garrafa, tinta escura).
+   Contraste conferido: texto escuro em fundo claro, branco só sobre
+   o verde garrafa do cabeçalho e dos botões principais. Campo sempre claro
+   com letra escura. Sem foto de fundo, sem blur, sem vidro. */
+
+:root {
+    --bg: #eef2ec;
+    --surface: #fffdf8;
+    --surface-muted: #dde5dc;
+    --text: #26221c;
+    --muted: #5c554a;
+    --border: #c9d4c9;
+    --input-bg: #ffffff;
+    --input-border: #a79c88;
+    --accent: #1f4d3a;
+    --accent-hover: #173b2c;
+    --on-accent: #ffffff;
+    --success: #1e6b3a;
+    --info: #1f5673;
+    --error: #b3261e;
+    --error-bg: #fbeae8;
+    --ok-bg: #e6f2e9;
+    --focus: #8a4b12;
+    --radius: 10px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px 16px 64px;
+    overflow-x: hidden;
+}
+
+.container {
+    max-width: 1180px;
+    margin: 0 auto;
+}
+
+/* --- Cabeçalho --- */
+.header-main {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.header-main h1 {
+    font-size: 1.45rem;
+    line-height: 1.2;
+}
+
+.header-main p {
+    color: #f3dde4;
+    font-size: 0.92rem;
+    margin-top: 2px;
+}
+
+.nav-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.logout-form {
+    display: inline;
+}
+
+.btn-nav {
+    font: inherit;
+    font-size: 0.92rem;
+    min-height: 44px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid #ffffff;
+    background: transparent;
+    color: var(--on-accent);
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+}
+
+.btn-nav:hover {
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.btn-nav.danger {
+    background: #ffffff;
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.btn-nav.danger:hover {
+    background: var(--surface-muted);
+}
+
+/* --- Avisos --- */
+.alert {
+    background: var(--error-bg);
+    color: var(--error);
+    border: 1px solid var(--error);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 0.95rem;
+    margin-bottom: 14px;
+}
+
+.alert.ok {
+    background: var(--ok-bg);
+    color: var(--success);
+    border-color: var(--success);
+}
+
+/* --- Cartões e grades --- */
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+}
+
+.top-bar,
+.grid-pessoal,
+.summary-grid {
+    display: grid;
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+.top-bar {
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+}
+
+.grid-pessoal {
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+}
+
+.summary-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+}
+
+/* --- Campos --- */
+.input-group label,
+.form-group label,
+.salary-input-row label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 6px;
+}
+
+input, select {
+    font: inherit;
+    font-size: 1rem;
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 12px;
+    background: var(--input-bg);
+    color: var(--text);
+    border: 1px solid var(--input-border);
+    border-radius: 8px;
+}
+
+input::placeholder {
+    color: #7a7264;
+}
+
+input:focus, select:focus {
+    outline: 3px solid var(--focus);
+    outline-offset: 1px;
+    border-color: var(--accent);
+}
+
+.hint {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 6px;
+}
+
+/* --- Categorias de pessoal --- */
+.category-card h3 {
+    font-size: 1.02rem;
+    margin-bottom: 12px;
+    color: var(--accent);
+}
+
+.salary-input-row {
+    margin-bottom: 12px;
+}
+
+.spec-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 10px 0;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.94rem;
+}
+
+.spec-row strong {
+    color: var(--text);
+}
+
+.counter-tool {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 0;
+}
+
+.counter-tool button {
+    font: inherit;
+    font-size: 1.25rem;
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    border: 1px solid var(--input-border);
+    background: var(--surface-muted);
+    color: var(--text);
+    cursor: pointer;
+}
+
+.counter-tool button:hover {
+    background: var(--border);
+}
+
+.counter-tool span {
+    font-size: 1.2rem;
+    font-weight: 700;
+    min-width: 2ch;
+    text-align: center;
+}
+
+.total-badge {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: var(--surface-muted);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-top: 8px;
+}
+
+.total-badge span {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.total-badge strong {
+    color: var(--info);
+    font-size: 1.05rem;
+}
+
+/* --- Resultados --- */
+.card-result {
+    border-top: 4px solid var(--info);
+}
+
+.card-result.green {
+    border-top-color: var(--success);
+}
+
+.type-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+}
+
+.main-value {
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: var(--info);
+    overflow-wrap: anywhere;
+}
+
+.card-result.green .main-value {
+    color: var(--success);
+}
+
+.sub-detail {
+    color: var(--muted);
+    font-size: 0.94rem;
+    margin-top: 4px;
+}
+
+.percent-tag {
+    font-weight: 700;
+    color: var(--text);
+}
+
+.analysis-engine {
+    line-height: 1.65;
+    margin-bottom: 14px;
+    overflow-wrap: anywhere;
+}
+
+.alerta {
+    color: var(--error);
+    font-weight: 700;
+}
+
+.otimizado {
+    color: var(--success);
+    font-weight: 700;
+}
+
+/* --- Base de cálculo / tabela --- */
+.knowledge-box {
+    margin-bottom: 14px;
+}
+
+.knowledge-trigger {
+    font: inherit;
+    width: 100%;
+    min-height: 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 1rem;
+    text-align: left;
+    cursor: pointer;
+    padding: 4px 0;
+}
+
+.eye-icon {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--info);
+    white-space: nowrap;
+}
+
+.hidden-details {
+    display: none;
+    margin-top: 12px;
+    line-height: 1.65;
+    color: var(--text);
+}
+
+.hidden-details.open {
+    display: block;
+}
+
+.hidden-details p {
+    margin-bottom: 12px;
+}
+
+.hidden-details .nota {
+    font-size: 0.88rem;
+    font-style: italic;
+    color: var(--muted);
+}
+
+.table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 12px;
+}
+
+.calc-table {
+    width: 100%;
+    min-width: 560px;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    background: var(--surface);
+}
+
+.calc-table th,
+.calc-table td {
+    padding: 10px 12px;
+    text-align: right;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+.calc-table th:first-child,
+.calc-table td:first-child {
+    text-align: left;
+    white-space: normal;
+}
+
+.calc-table thead th {
+    background: var(--surface-muted);
+    color: var(--text);
+}
+
+.calc-table tbody tr:last-child td {
+    font-weight: 700;
+    border-bottom: none;
+}
+
+/* --- Cadastro de PIN (usuário migrado) --- */
+.pin-setup {
+    margin-bottom: 14px;
+    border-color: var(--focus);
+}
+
+.pin-setup h2 {
+    font-size: 1.05rem;
+    color: var(--accent);
+    margin-bottom: 6px;
+}
+
+.pin-setup p {
+    color: var(--muted);
+    margin-bottom: 12px;
+    line-height: 1.5;
+}
+
+.pin-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+    gap: 12px;
+    align-items: end;
+}
+
+/* --- Botões principais e telas de acesso --- */
+.btn-login {
+    font: inherit;
+    width: 100%;
+    min-height: 50px;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 8px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-login:hover {
+    background: var(--accent-hover);
+}
+
+.btn-login:focus-visible,
+.btn-nav:focus-visible,
+.counter-tool button:focus-visible,
+.knowledge-trigger:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+}
+
+body.auth-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 14px;
+}
+
+.login-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    width: 100%;
+    max-width: 400px;
+}
+
+.login-card h1 {
+    font-size: 1.4rem;
+    color: var(--accent);
+    text-align: center;
+    margin-bottom: 4px;
+}
+
+.login-card .subtitle {
+    color: var(--muted);
+    text-align: center;
+    margin-bottom: 22px;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.setup-mode {
+    border: 1px dashed var(--focus);
+    background: #fdf6ec;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 16px;
+}
+
+.setup-mode .setup-title {
+    font-weight: 700;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    color: var(--focus);
+    margin-bottom: 2px;
+}
+
+.setup-mode p {
+    font-size: 0.9rem;
+    color: var(--text);
+}
+
+.auth-link {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 0.94rem;
+}
+
+.auth-link a {
+    color: var(--info);
+    font-weight: 600;
+}
+
+/* --- Indicador de salvamento --- */
+.save-status {
+    position: fixed;
+    right: 14px;
+    bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--text);
+    color: #ffffff;
+    border-radius: 999px;
+    padding: 9px 14px;
+    font-size: 0.88rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+    z-index: 10;
+}
+
+.save-status.active {
+    opacity: 1;
+}
+
+.save-status .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #7fd79a;
+    flex: none;
+}
+
+.save-status .dot.syncing {
+    background: #f2c14e;
+}
+
+.save-status.erro {
+    background: var(--error);
+}
+
+/* --- Celular --- */
+@media (max-width: 720px) {
+    body {
+        padding: 12px 10px 64px;
+    }
+
+    .header-main {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 16px;
+    }
+
+    .nav-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .nav-actions .logout-form {
+        grid-column: 1 / -1;
+    }
+
+    .btn-nav {
+        width: 100%;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .top-bar,
+    .grid-pessoal,
+    .summary-grid,
+    .pin-form {
+        grid-template-columns: 1fr;
+    }
+
+    .main-value {
+        font-size: 1.6rem;
+    }
+
+    .login-card {
+        padding: 22px 16px;
+    }
+}
+
+/* --- Impressão do relatório --- */
+@media print {
+    body {
+        background: #ffffff;
+        padding: 0;
+    }
+
+    .nav-actions,
+    .save-status,
+    .pin-setup,
+    .counter-tool {
+        display: none !important;
+    }
+
+    .header-main {
+        background: #ffffff;
+        color: #000000;
+        border: 1px solid #999999;
+    }
+
+    .header-main p {
+        color: #333333;
+    }
+
+    .card {
+        border-color: #999999;
+        break-inside: avoid;
+    }
+
+    .hidden-details {
+        display: block;
+    }
+}

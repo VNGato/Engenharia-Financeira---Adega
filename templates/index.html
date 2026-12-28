@@ -4,11 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Adega Inteligência - Painel de Controle</title>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&family=Montserrat:wght@700&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tema.css', v='20261228-escala') }}">
 </head>
 
 <body>
@@ -19,143 +17,188 @@
     </div>
 
     <div class="container">
-        <header class="header-main fade-in">
+        <header class="header-main">
             <div class="title-group">
                 <h1>Adega Inteligência</h1>
                 <p>Engenharia Fiscal & Controle Financeiro</p>
             </div>
             <div class="nav-actions">
-                <button class="btn-nav" onclick="clearDatabase()">Limpar Dados</button>
-                <button class="btn-nav" onclick="window.print()">Exportar Relatório</button>
-                <a href="/logout" class="btn-nav danger">Sair do Sistema</a>
+                <button type="button" class="btn-nav" onclick="clearDatabase()">Limpar Dados</button>
+                <button type="button" class="btn-nav" onclick="window.print()">Exportar Relatório</button>
+                <form method="POST" action="/logout" class="logout-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="btn-nav danger">Sair do Sistema</button></form>
             </div>
         </header>
 
-        <div class="top-bar fade-in" style="animation-delay: 0.1s;">
-            <div class="glass-card input-group">
-                <label>Faturamento Bruto Mensal</label>
-                <input type="text" id="fat_input" value="R$ 0,00" oninput="handleMoneyInput(this)">
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            {% for message in messages %}
+              <div class="alert{% if 'sucesso' in message %} ok{% endif %}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        {% if not user_has_pin %}
+        <section class="card pin-setup">
+            <h2>Cadastre seu PIN de recuperação</h2>
+            <p>Seu usuário foi criado antes do PIN existir. Cadastre um PIN de
+               6 dígitos agora para poder redefinir a senha se esquecê-la.</p>
+            <form method="POST" action="/set-recovery-pin" class="pin-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="form-group">
+                    <label for="pin_password">Senha atual</label>
+                    <input type="password" id="pin_password" name="password" required
+                           autocomplete="current-password">
+                </div>
+                <div class="form-group">
+                    <label for="pin_new">Novo PIN (6 dígitos)</label>
+                    <input type="text" id="pin_new" name="pin" required maxlength="6"
+                           pattern="\d{6}" inputmode="numeric" autocomplete="off"
+                           placeholder="Ex: 123456">
+                </div>
+                <button type="submit" class="btn-login">Cadastrar PIN</button>
+            </form>
+        </section>
+        {% endif %}
+
+        <div class="top-bar">
+            <div class="card input-group">
+                <label for="fat_input">Faturamento Bruto Mensal</label>
+                <input type="text" id="fat_input" value="R$ 0,00" oninput="handleMoneyInput(this)" inputmode="decimal">
             </div>
-            <div class="glass-card input-group">
-                <label>Nº de Sócios (0 = Individual)</label>
-                <input type="number" id="socios_input" value="0" min="0" oninput="run()">
+            <div class="card input-group">
+                <label for="socios_input">Nº de Sócios (0 = Individual)</label>
+                <input type="number" id="socios_input" value="0" min="0" max="1000" inputmode="numeric" oninput="run()">
             </div>
         </div>
 
         <!-- Custos Fixos & Utilidades -->
-        <div class="top-bar fade-in" style="animation-delay: 0.15s; margin-top: -15px;">
-            <div class="glass-card input-group">
-                <label>Água Mensal</label>
-                <input type="text" id="agua_input" value="R$ 0,00" oninput="handleMoneyInput(this)">
+        <div class="top-bar">
+            <div class="card input-group">
+                <label for="agua_input">Água Mensal</label>
+                <input type="text" id="agua_input" value="R$ 0,00" oninput="handleMoneyInput(this)" inputmode="decimal">
             </div>
-            <div class="glass-card input-group">
-                <label>Energia Elétrica</label>
-                <input type="text" id="energia_input" value="R$ 0,00" oninput="handleMoneyInput(this)">
+            <div class="card input-group">
+                <label for="energia_input">Energia Elétrica</label>
+                <input type="text" id="energia_input" value="R$ 0,00" oninput="handleMoneyInput(this)" inputmode="decimal">
             </div>
-            <div class="glass-card input-group">
-                <label>Combustível / Logística</label>
-                <input type="text" id="combustivel_input" value="R$ 0,00" oninput="handleMoneyInput(this)">
+            <div class="card input-group">
+                <label for="combustivel_input">Combustível / Logística</label>
+                <input type="text" id="combustivel_input" value="R$ 0,00" oninput="handleMoneyInput(this)" inputmode="decimal">
             </div>
-            <div class="glass-card input-group">
-                <label>Aluguel</label>
-                <input type="text" id="aluguel_input" value="R$ 0,00" oninput="handleMoneyInput(this)">
+            <div class="card input-group">
+                <label for="aluguel_input">Aluguel</label>
+                <input type="text" id="aluguel_input" value="R$ 0,00" oninput="handleMoneyInput(this)" inputmode="decimal">
             </div>
+        </div>
+
+        <div class="card input-group">
+            <label for="escala_input">Escala da equipe operacional (caixa e repositor, loja aberta 7 dias)</label>
+            <select id="escala_input" onchange="run()">
+                <option value="5x2">5x2, cobertura 1,4 por posto</option>
+                <option value="6x1">6x1, cobertura 1,17 por posto</option>
+                <option value="sem">Sem cobertura, só os postos do dia</option>
+            </select>
+            <span class="hint">Salários de referência atuais, interior de SP, set/2026: caixa R$ 2.177,00, repositor R$ 1.927,00, gestão a partir de R$ 3.500,00. Escritório não entra na cobertura.</span>
         </div>
 
         <div class="grid-pessoal">
             <!-- Escritório -->
-            <div class="glass-card category-card fade-in" style="animation-delay: 0.2s;">
+            <div class="card category-card">
                 <h3>Gestão & Estratégico(Escritório)</h3>
                 <div class="salary-input-row">
-                    <label>Salário Base (R$)</label>
-                    <input type="text" id="base_esc" value="R$ 0,00" oninput="handleMoneyInput(this)">
+                    <label for="base_esc">Salário Base (R$)</label>
+                    <input type="text" id="base_esc" value="R$ 0,00" oninput="handleMoneyInput(this)" inputmode="decimal">
                 </div>
                 <div class="spec-row">
                     <span>Custo Real (+40% encargos)</span>
                     <strong id="real_esc">R$ 0,00</strong>
                 </div>
                 <div class="counter-tool">
-                    <button onclick="updateQtd('esc', -1)">−</button>
+                    <button type="button" aria-label="Diminuir escritório" onclick="updateQtd('esc', -1)">−</button>
                     <span id="qtd_esc">0</span>
-                    <button onclick="updateQtd('esc', 1)">+</button>
+                    <button type="button" aria-label="Aumentar escritório" onclick="updateQtd('esc', 1)">+</button>
                 </div>
                 <div class="total-badge">
-                    <span style="font-size: 0.7rem; text-transform: uppercase;">Aporte Total Categoria</span>
-                    <strong id="sub_esc" style="color: var(--info);">R$ 0,00</strong>
+                    <span>Aporte Total Categoria</span>
+                    <strong id="sub_esc">R$ 0,00</strong>
                 </div>
             </div>
 
             <!-- Caixa -->
-            <div class="glass-card category-card fade-in" style="animation-delay: 0.3s;">
+            <div class="card category-card">
                 <h3>Operacional / Caixa</h3>
                 <div class="salary-input-row">
-                    <label>Salário Base (R$)</label>
-                    <input type="text" id="base_cax" value="R$ 0,00" oninput="handleMoneyInput(this)">
+                    <label for="base_cax">Salário Base (R$)</label>
+                    <input type="text" id="base_cax" value="R$ 0,00" oninput="handleMoneyInput(this)" inputmode="decimal">
                 </div>
                 <div class="spec-row">
                     <span>Custo Real (+40% encargos)</span>
                     <strong id="real_cax">R$ 0,00</strong>
                 </div>
                 <div class="counter-tool">
-                    <button onclick="updateQtd('cax', -1)">−</button>
+                    <button type="button" aria-label="Diminuir caixa" onclick="updateQtd('cax', -1)">−</button>
                     <span id="qtd_cax">0</span>
-                    <button onclick="updateQtd('cax', 1)">+</button>
+                    <button type="button" aria-label="Aumentar caixa" onclick="updateQtd('cax', 1)">+</button>
                 </div>
                 <div class="total-badge">
-                    <span style="font-size: 0.7rem; text-transform: uppercase;">Aporte Total Categoria</span>
-                    <strong id="sub_cax" style="color: var(--info);">R$ 0,00</strong>
+                    <span>Equipe real com cobertura</span><strong id="equipe_cax">0</strong></div>
+                <div class="total-badge">
+                    <span>Aporte Total Categoria</span>
+                    <strong id="sub_cax">R$ 0,00</strong>
                 </div>
             </div>
 
             <!-- Atendente -->
-            <div class="glass-card category-card fade-in" style="animation-delay: 0.4s;">
+            <div class="card category-card">
                 <h3>Atendente / Repositor</h3>
                 <div class="salary-input-row">
-                    <label>Salário Base (R$)</label>
-                    <input type="text" id="base_rep" value="R$ 0,00" oninput="handleMoneyInput(this)">
+                    <label for="base_rep">Salário Base (R$)</label>
+                    <input type="text" id="base_rep" value="R$ 0,00" oninput="handleMoneyInput(this)" inputmode="decimal">
                 </div>
                 <div class="spec-row">
                     <span>Custo Real (+40% encargos)</span>
                     <strong id="real_rep">R$ 0,00</strong>
                 </div>
                 <div class="counter-tool">
-                    <button onclick="updateQtd('rep', -1)">−</button>
+                    <button type="button" aria-label="Diminuir repositor" onclick="updateQtd('rep', -1)">−</button>
                     <span id="qtd_rep">0</span>
-                    <button onclick="updateQtd('rep', 1)">+</button>
+                    <button type="button" aria-label="Aumentar repositor" onclick="updateQtd('rep', 1)">+</button>
                 </div>
                 <div class="total-badge">
-                    <span style="font-size: 0.7rem; text-transform: uppercase;">Aporte Total Categoria</span>
-                    <strong id="sub_rep" style="color: var(--info);">R$ 0,00</strong>
+                    <span>Equipe real com cobertura</span><strong id="equipe_rep">0</strong></div>
+                <div class="total-badge">
+                    <span>Aporte Total Categoria</span>
+                    <strong id="sub_rep">R$ 0,00</strong>
                 </div>
             </div>
         </div>
 
         <div class="summary-grid">
-            <div class="glass-card card-result blue fade-in" style="animation-delay: 0.5s;">
+            <div class="card card-result blue">
                 <div class="type-label">Folha de Pagamento Total</div>
-                <div class="main-value" id="res_folha" style="color: var(--info);">R$ 0,00</div>
+                <div class="main-value" id="res_folha">R$ 0,00</div>
                 <div class="sub-detail">
                     Comprometimento: <span class="percent-tag" id="per_folha">0%</span> do faturamento.
                 </div>
             </div>
 
-            <div class="glass-card card-result green fade-in" style="animation-delay: 0.6s;">
+            <div class="card card-result green">
                 <div class="type-label" id="label_lucro">Rendimento Proprietário</div>
-                <div class="main-value" id="res_socio" style="color: var(--success);">R$ 0,00</div>
+                <div class="main-value" id="res_socio">R$ 0,00</div>
                 <div class="sub-detail" id="detalhe_lucro">Baseado na margem operacional de 25%.</div>
             </div>
         </div>
 
-        <div class="glass-card analysis-engine fade-in" id="analise" style="animation-delay: 0.7s;">
+        <div class="card analysis-engine" id="analise">
             Sincronizando motores de cálculo...
         </div>
 
         <!-- Base de Cálculo Oculta -->
-        <div class="glass-card knowledge-box fade-in" style="animation-delay: 0.8s; margin-top: 25px;">
-            <div class="knowledge-trigger" onclick="toggleKnowledge()">
-                <span>Visualizar Base de Cálculo & Engenharia Financeira</span>
-                <span class="eye-icon" id="eye_btn">👁️</span>
-            </div>
+        <div class="card knowledge-box">
+            <button type="button" class="knowledge-trigger" id="knowledge_btn" aria-expanded="false" onclick="toggleKnowledge()">
+                <span>Visualizar Base de Cálculo &amp; Engenharia Financeira</span>
+                <span class="eye-icon" id="eye_btn">Mostrar</span>
+            </button>
 
             <div class="hidden-details" id="knowledge_content">
                 <p>
@@ -177,6 +220,7 @@
                     estrutura é:
                 </p>
 
+                <div class="table-wrap">
                 <table class="calc-table">
                     <thead>
                         <tr>
@@ -232,6 +276,7 @@
                         </tr>
                     </tbody>
                 </table>
+                </div>
 
                 <p>
                     <strong>3. Prevenção:</strong> A arquitetura de <strong>65% para a "Operação"</strong> previne o
@@ -239,7 +284,7 @@
                     Custos Fixos (Aluguel/Luz).
                 </p>
 
-                <p style="font-size: 0.8rem; font-style: italic;">
+                <p class="nota">
                     * Se os seus funcionários ganham valores diferentes, o dashboard adapta a "Reserva Ideal"
                     automaticamente com base no multiplicador de Engenharia Financeira de 1.4x.
                 </p>
@@ -247,7 +292,7 @@
         </div>
     </div>
 
-    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/app.js', v='20261228-escala') }}"></script>
 
 </body>
 
