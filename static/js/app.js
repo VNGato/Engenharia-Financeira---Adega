@@ -2,6 +2,7 @@ let q = { esc: 0, cax: 0, rep: 0 };
 let saveTimeout;
 let isCleaning = false;
 const fmt = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+const csrfToken = () => document.querySelector('meta[name="csrf-token"]').content;
 
 function formatCurrency(value) {
     return fmt.format(value);
@@ -44,6 +45,7 @@ async function loadInitialData() {
         document.getElementById('combustivel_input').value = fmt.format(data.combustivel || 0);
         document.getElementById('aluguel_input').value = fmt.format(data.aluguel || 0);
 
+        document.getElementById('escala_input').value = data.escala || '5x2';
         q.esc = data.q_esc;
         q.cax = data.q_cax;
         q.rep = data.q_rep;
@@ -72,9 +74,13 @@ function run(shouldSave = true) {
     const rCax = bCax * 1.4;
     const rRep = bRep * 1.4;
 
+    const escala = document.getElementById('escala_input').value;
+    const cobertura = escala === '5x2' ? 7 / 5 : escala === '6x1' ? 7 / 6 : 1;
+    const equipeCax = q.cax * cobertura;
+    const equipeRep = q.rep * cobertura;
     const tEsc = q.esc * rEsc;
-    const tCax = q.cax * rCax;
-    const tRep = q.rep * rRep;
+    const tCax = equipeCax * rCax;
+    const tRep = equipeRep * rRep;
 
     const folhaTotal = tEsc + tCax + tRep;
     const perFolha = fat > 0 ? ((folhaTotal / fat) * 100).toFixed(1) : 0;
@@ -94,6 +100,8 @@ function run(shouldSave = true) {
     document.getElementById('real_esc').innerText = fmt.format(rEsc);
     document.getElementById('real_cax').innerText = fmt.format(rCax);
     document.getElementById('real_rep').innerText = fmt.format(rRep);
+    document.getElementById('equipe_cax').innerText = equipeCax.toFixed(1).replace('.', ',');
+    document.getElementById('equipe_rep').innerText = equipeRep.toFixed(1).replace('.', ',');
     document.getElementById('sub_esc').innerText = fmt.format(tEsc);
     document.getElementById('sub_cax').innerText = fmt.format(tCax);
     document.getElementById('sub_rep').innerText = fmt.format(tRep);
@@ -101,7 +109,7 @@ function run(shouldSave = true) {
     document.getElementById('per_folha').innerText = perFolha + '%';
 
     // --- Atualização da Tabela Dinâmica de Engenharia Financeira por Setor ---
-    const totalColab = q.esc + q.cax + q.rep;
+    const totalColab = (q.esc + equipeCax + equipeRep).toFixed(1).replace('.', ',');
     
     // Cálculo por categoria
     const calcEsc = {
@@ -114,21 +122,21 @@ function run(shouldSave = true) {
     };
 
     const calcCax = {
-        base: bCax * q.cax,
-        ferias: (bCax * q.cax) * 0.1111,
-        decimo: (bCax * q.cax) * 0.0833,
-        fgts: (bCax * q.cax) * 0.12,
-        ben: (bCax * q.cax) * 0.0856,
-        total: (bCax * q.cax) * 1.4
+        base: bCax * equipeCax,
+        ferias: (bCax * equipeCax) * 0.1111,
+        decimo: (bCax * equipeCax) * 0.0833,
+        fgts: (bCax * equipeCax) * 0.12,
+        ben: (bCax * equipeCax) * 0.0856,
+        total: (bCax * equipeCax) * 1.4
     };
 
     const calcRep = {
-        base: bRep * q.rep,
-        ferias: (bRep * q.rep) * 0.1111,
-        decimo: (bRep * q.rep) * 0.0833,
-        fgts: (bRep * q.rep) * 0.12,
-        ben: (bRep * q.rep) * 0.0856,
-        total: (bRep * q.rep) * 1.4
+        base: bRep * equipeRep,
+        ferias: (bRep * equipeRep) * 0.1111,
+        decimo: (bRep * equipeRep) * 0.0833,
+        fgts: (bRep * equipeRep) * 0.12,
+        ben: (bRep * equipeRep) * 0.0856,
+        total: (bRep * equipeRep) * 1.4
     };
 
     const calcTotal = {
@@ -176,8 +184,8 @@ function run(shouldSave = true) {
 
     if (fat > 0) {
         let recom = perFolha > 20 ?
-            '<span style="color:var(--error)">ALERTA: Folha acima de 20%. Risco de liquidez.</span>' :
-            '<span style="color:var(--success)">OTIMIZADO: Estrutura de pessoal saudável.</span>';
+            '<span class="alerta">ALERTA: Folha acima de 20%. Risco de liquidez.</span>' :
+            '<span class="otimizado">OTIMIZADO: Estrutura de pessoal saudável.</span>';
 
         document.getElementById('analise').innerHTML = `
             <strong>Relatório Analítico de Performance:</strong><br>
@@ -185,6 +193,7 @@ function run(shouldSave = true) {
             • Custos Fixos & Utilidades (Aluguel + Água + Luz + Comb.): <strong>${fmt.format(despesasAdicionais)}</strong> (${(fat > 0 ? (despesasAdicionais / fat * 100) : 0).toFixed(1)}%)<br>
             • Saldo para Reposição de Estoque: <strong>${fmt.format(sobraEstoque)}</strong><br>
             • Fundo de Reserva & Expansão (10%): <strong>${fmt.format(fat * 0.1)}</strong><br>
+            • Escala operacional: <strong>${escala === 'sem' ? 'sem cobertura' : escala}</strong> (cobertura ${cobertura.toFixed(2).replace('.', ',')} por posto).<br>
             • Custo de RH: <strong>${perFolha}%</strong> do faturamento bruto.<br><br>
             <em>${recom}</em>
         `;
@@ -212,17 +221,19 @@ async function saveToServer() {
         agua: parseCurrency(document.getElementById('agua_input').value),
         energia: parseCurrency(document.getElementById('energia_input').value),
         combustivel: parseCurrency(document.getElementById('combustivel_input').value),
-        aluguel: parseCurrency(document.getElementById('aluguel_input').value)
+        aluguel: parseCurrency(document.getElementById('aluguel_input').value),
+        escala: document.getElementById('escala_input').value
     };
 
     try {
-        await fetch('/api/save_data', {
+        const res = await fetch('/api/save_data', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken() },
             body: JSON.stringify(payload)
         });
+        if (!res.ok) throw new Error('save_data ' + res.status);
         showSavedStatus();
-    } catch (e) { console.error("Erro ao salvar:", e); }
+    } catch (e) { console.error("Erro ao salvar:", e); showSaveErrorStatus(); }
 }
 
 async function clearDatabase() {
@@ -231,7 +242,7 @@ async function clearDatabase() {
         clearTimeout(saveTimeout); // Cancela qualquer salvamento pendente
         
         try {
-            const response = await fetch('/api/clear_data', { method: 'POST' });
+            const response = await fetch('/api/clear_data', { method: 'POST', headers: { 'X-CSRFToken': csrfToken() } });
             
             if (response.ok) {
                 document.getElementById('fat_input').value = "R$ 0,00";
@@ -254,6 +265,9 @@ async function clearDatabase() {
                 setTimeout(() => {
                     window.location.reload();
                 }, 300);
+            } else {
+                isCleaning = false;
+                alert("A limpeza falhou. Por favor, verifique sua conexão ou tente recarregar a página.");
             }
         } catch (e) {
             isCleaning = false;
@@ -265,6 +279,7 @@ async function clearDatabase() {
 
 function showSavingStatus() {
     const indicator = document.getElementById('save_indicator');
+    indicator.classList.remove('erro');
     indicator.classList.add('active');
     document.getElementById('sync_dot').classList.add('syncing');
     document.getElementById('sync_text').innerText = "Salvando...";
@@ -276,11 +291,20 @@ function showSavedStatus() {
     setTimeout(() => { document.getElementById('save_indicator').classList.remove('active'); }, 2000);
 }
 
+function showSaveErrorStatus() {
+    const indicator = document.getElementById('save_indicator');
+    indicator.classList.add('active', 'erro');
+    document.getElementById('sync_dot').classList.remove('syncing');
+    document.getElementById('sync_text').innerText = "Erro ao salvar";
+}
+
 function toggleKnowledge() {
     const content = document.getElementById('knowledge_content');
     const eye = document.getElementById('eye_btn');
     content.classList.toggle('open');
-    eye.innerText = content.classList.contains('open') ? '🕶️' : '👁️';
+    const open = content.classList.contains('open');
+    eye.innerText = open ? 'Ocultar' : 'Mostrar';
+    document.getElementById('knowledge_btn').setAttribute('aria-expanded', open);
 }
 
 window.onload = loadInitialData;

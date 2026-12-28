@@ -1,6 +1,9 @@
 venv/
+.venv/
 __pycache__/
 *.pyc
-adega.db
+*.db
+instance/
 .DS_Store
 .env
+.secret_key

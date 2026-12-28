@@ -1,3 +1,12 @@
+> **Nota de 2026-12-26:** este relatório é antigo e parte dele já não vale.
+> A chave de segurança fixa citada aqui saiu do código (agora vem de variável
+> de ambiente ou de arquivo local fora do Git), o visual glassmorphism foi
+> trocado por um tema natural único (`static/css/tema.css`), as telas de
+> login e recuperação ganharam o mesmo CSS do painel, e entraram limite de
+> tentativas, CSRF, senha mínima, validação dos valores e migração do banco
+> antigo. As regras financeiras descritas (folha x1,4, 65/10/25, alerta de
+> 20%) continuam as mesmas. Estado atual: veja o README.
+
 # 🍷 Relatório de Análise Técnica e Financeira: Adega Business Intelligence
 
 Este documento apresenta uma análise detalhada da arquitetura de software, das regras de negócios financeiras implementadas e das oportunidades de otimização identificadas no projeto **Adega Business Intelligence**.
